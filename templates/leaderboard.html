@@ -1,0 +1,82 @@
+<!-- templates/leaderboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Leaderboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
+</head>
+<body>
+  <div class="leaderboard-container">
+    <h1 class="leaderboard-title">🏆 Pokémon Leaderboard 🏆</h1>
+
+    <div class="podium">
+      {% set first = leaderboard[0] if leaderboard|length > 0 else None %}
+      {% set second = leaderboard[1] if leaderboard|length > 1 else None %}
+      {% set third = leaderboard[2] if leaderboard|length > 2 else None %}
+
+      <div class="podium-spot second" aria-hidden="{{ 'true' if not second else 'false' }}">
+        {% if second %}
+          <div class="rank">🥈</div>
+          <div class="pokemon-name">{{ second['Name'] }}</div>
+          <div class="score">{{ second['Mean'] }} mean</div>
+        {% else %}
+          <div class="rank">🥈</div>
+          <div class="pokemon-name">-</div>
+          <div class="score">-</div>
+        {% endif %}
+      </div>
+
+      <div class="podium-spot first" aria-hidden="{{ 'true' if not first else 'false' }}">
+        {% if first %}
+          <div class="rank">🥇</div>
+          <div class="pokemon-name">{{ first['Name'] }}</div>
+          <div class="score">{{ first['Mean'] }} mean</div>
+        {% else %}
+          <div class="rank">🥇</div>
+          <div class="pokemon-name">-</div>
+          <div class="score">-</div>
+        {% endif %}
+      </div>
+
+      <div class="podium-spot third" aria-hidden="{{ 'true' if not third else 'false' }}">
+        {% if third %}
+          <div class="rank">🥉</div>
+          <div class="pokemon-name">{{ third['Name'] }}</div>
+          <div class="score">{{ third['Mean'] }} mean</div>
+        {% else %}
+          <div class="rank">🥉</div>
+          <div class="pokemon-name">-</div>
+          <div class="score">-</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="leaderboard-list">
+      {% if leaderboard and leaderboard|length > 3 %}
+        {% for item in leaderboard[3:] %}
+          <div class="leaderboard-card">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                <a href="{{ url_for('pokemon_image', name=item['Name']) }}" style="font-weight:700; color:inherit; text-decoration:none;">{{ item['Name'] }}</a>
+                <div style="font-size:0.85rem; color:rgba(255,255,255,0.8);">
+                  BST: {{ item['BST'] }} · HP: {{ item['HP'] }} · Att: {{ item['Att'] }}
+                </div>
+              </div>
+            </div>
+            <div class="score" style="font-weight:700; color:#ffdd57;">
+              {{ item['Mean'] }} mean
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="color:rgba(255,255,255,0.75); padding: 1rem; border-radius:8px;">
+          No additional leaderboard entries yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

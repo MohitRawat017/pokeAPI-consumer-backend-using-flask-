@@ -1,0 +1,92 @@
+<!-- templates/weakness.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weakness — Pokédex</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='weakness.css') }}">
+</head>
+<body>
+  <header class="wk-header">
+    <a class="wk-home" href="{{ url_for('index') }}">← Home</a>
+    <h1 class="wk-title">Weakness Checker</h1>
+  </header>
+
+  <main class="wk-main container">
+    <section class="wk-search">
+      <form action="{{ url_for('weakness') }}" method="get" class="wk-form">
+        <input name="name" type="text" placeholder="Enter Pokémon name (e.g. charizard)" value="{{ name or '' }}" required>
+        <button type="submit">Check</button>
+      </form>
+    </section>
+
+    {% if not result and name %}
+      <div class="wk-empty">No weakness data found for <strong>{{ name }}</strong>. Try another name.</div>
+    {% endif %}
+
+    {% if result %}
+      <section class="wk-summary">
+        <div class="wk-left">
+          <h2 class="poke-name">{{ name | capitalize }}</h2>
+        </div>
+
+        <div class="wk-actions">
+          <button id="filter-strong" class="filter-btn">Show strong (×2)</button>
+          <button id="filter-all" class="filter-btn active">Show all</button>
+        </div>
+      </section>
+
+      <section class="wk-weaknesses">
+        <h3>Weaknesses</h3>
+        {% set weaknesses = result.get('weaknesses', []) %}
+        {% if weaknesses %}
+          {% set sorted = weaknesses|sort(attribute='Effectiveness', reverse=true) %}
+          <div class="weak-grid">
+            {% for w in sorted %}
+              <article class="weak-card" data-mult="{{ w['Effectiveness'] }}">
+                <div class="weak-left">
+                  <span class="type-chip type-{{ w['Type']|lower }}">{{ w['Type'] }}</span>
+                  <div class="mult">×{{ (w['Effectiveness']|string).rstrip('0').rstrip('.') }}</div>
+                </div>
+                <div class="weak-bar-wrap" aria-hidden="true">
+                  <div class="weak-bar" style="--target: {{ (w['Effectiveness'] / 2) * 100 }}%"></div>
+                </div>
+                <div class="weak-desc">
+                  Increased damage from {{ w['Type'] }} moves.
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="wk-empty">No weakness entries in API response.</div>
+        {% endif %}
+      </section>
+
+      {% set counters = result.get('counter_pokemons', []) %}
+      {% if counters %}
+      <section class="wk-counters">
+        <h3>Recommended counters</h3>
+        <div class="counters-grid">
+          {% for p in counters %}
+            <div class="counter-card">
+              <div class="counter-name">
+                <a href="{{ url_for('pokemon_image', name=p['Name']) }}" style="color:inherit; text-decoration:none;">{{ p['Name'] }}</a>
+              </div>
+              <div class="counter-reason">
+                {{ p['Type 1'] }}{% if p['Type 2'] %} / {{ p['Type 2'] }}{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='weakness.js') }}"></script>
+</body>
+</html>

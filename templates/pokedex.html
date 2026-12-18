@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokédex</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='pokedex.css') }}">
+</head>
+<body>
+  <div class="pokedex-container">
+    <h1 class="pokedex-title">Pokédex</h1>
+    {% if not pokedex %}
+      <p>No Pokémon records available.</p>
+    {% else %}
+      <div class="pokedex-grid">
+        {% for pokemon in pokedex %}
+          <div class="pokemon-card">
+            <div class="card-inner">
+              <div class="card-front">
+                <h2>{{ pokemon['Name'] }}</h2>
+                <p>{{ pokemon['Type 1'] }}{% if pokemon['Type 2'] %} / {{ pokemon['Type 2'] }}{% endif %}</p>
+              </div>
+              <div class="card-back">
+                <p><strong>Gen:</strong> {{ pokemon['Generation'] }}</p>
+                <p><strong>Catch Rate:</strong> {{ pokemon['Catch Rate'] }}</p>
+                <p><strong>Abilities:</strong> {{ pokemon['Abilities'] }}</p>
+                <a href="{{ url_for('pokemon_image', name=pokemon['Name']) }}">Sprite</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

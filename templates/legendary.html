@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Legendary Pokémon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='legendary.css') }}">
+</head>
+<body>
+  <div class="legendary-container">
+    <h1 class="legendary-title">✨ Legendary Pokémon ✨</h1>
+
+    {% if not legendary %}
+      <p>No legendary Pokémon available.</p>
+    {% else %}
+      <div class="legendary-grid">
+        {% for pokemon in legendary %}
+        <div class="legendary-card">
+          <h2>{{ pokemon['Name'] }}</h2>
+          <p>Type: {{ pokemon['Type 1'] }}{% if pokemon['Type 2'] %} / {{ pokemon['Type 2'] }}{% endif %}</p>
+          <p class="special">Gen {{ pokemon['Generation'] }} · Catch Rate: {{ pokemon['Catch Rate'] }}</p>
+          <a href="{{ url_for('pokemon_image', name=pokemon['Name']) }}">Sprite</a>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

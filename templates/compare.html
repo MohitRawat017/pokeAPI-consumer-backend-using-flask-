@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Pokémon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='compare.css') }}">
+</head>
+<body>
+  <div class="compare-container">
+    <h1 class="title">⚔️ Compare Pokémon</h1>
+    <form method="GET" action="{{ url_for('compare') }}" class="compare-form">
+      <input type="text" name="poke1" value="{{ poke1 or '' }}" placeholder="Enter first Pokémon..." required>
+      <input type="text" name="poke2" value="{{ poke2 or '' }}" placeholder="Enter second Pokémon..." required>
+      <button type="submit">Compare</button>
+    </form>
+
+    {% if result and result.get('poke1') and result.get('poke2') %}
+    {% set p1 = result['poke1'] %}
+    {% set p2 = result['poke2'] %}
+    <div class="battle-area">
+      <div class="pokemon-card left">
+        <h2>{{ p1['Name'] }}</h2>
+        <ul>
+          <li><b>Abilities:</b> {{ p1['Abilities'] }}</li>
+          <li><b>HP:</b> {{ p1['HP'] }}</li>
+          <li><b>Attack:</b> {{ p1['Att'] }}</li>
+          <li><b>Sp. Atk:</b> {{ p1['Spa'] }}</li>
+          <li><b>Sp. Def:</b> {{ p1['Spd'] }}</li>
+          <li><b>BST:</b> {{ p1['BST'] }}</li>
+        </ul>
+      </div>
+
+      <div class="vs">VS</div>
+
+      <div class="pokemon-card right">
+        <h2>{{ p2['Name'] }}</h2>
+        <ul>
+          <li><b>Abilities:</b> {{ p2['Abilities'] }}</li>
+          <li><b>HP:</b> {{ p2['HP'] }}</li>
+          <li><b>Attack:</b> {{ p2['Att'] }}</li>
+          <li><b>Sp. Atk:</b> {{ p2['Spa'] }}</li>
+          <li><b>Sp. Def:</b> {{ p2['Spd'] }}</li>
+          <li><b>BST:</b> {{ p2['BST'] }}</li>
+        </ul>
+      </div>
+    </div>
+    {% elif poke1 and poke2 %}
+      <p class="error">Could not compare <strong>{{ poke1 }}</strong> and <strong>{{ poke2 }}</strong>.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

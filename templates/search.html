@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokémon Search</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='search.css') }}">
+</head>
+<body>
+  <div class="search-container">
+    <h1 class="title">🔍 Search Your Pokémon</h1>
+    <form method="GET" action="{{ url_for('search') }}" class="search-form">
+      <input type="text" name="pokemon" placeholder="Type Pokémon name..." required>
+      <button type="submit">Search</button>
+    </form>
+
+    {% if result %}
+      <div class="result-card">
+        <h2>{{ result['Name'] }}</h2>
+        <p><strong>Abilities:</strong> {{ result['Abilities'] }}</p>
+        <p><strong>HP:</strong> {{ result['HP'] }} | <strong>Attack:</strong> {{ result['Att'] }} | <strong>Sp. Atk:</strong> {{ result['Spa'] }} | <strong>Sp. Def:</strong> {{ result['Spd'] }}</p>
+        <p><strong>BST:</strong> {{ result['BST'] }} | <strong>Mean:</strong> {{ result['Mean'] }}</p>
+        <a href="{{ url_for('pokemon_image', name=result['Name']) }}">View Sprite</a>
+      </div>
+    {% elif not_found %}
+      <p class="error">Pokémon not found.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
