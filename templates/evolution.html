@@ -1,0 +1,67 @@
+<!-- templates/evolution.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Evolution Chain</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='evolution.css') }}">
+</head>
+<body>
+  <header class="ev-header">
+    <a class="ev-home" href="{{ url_for('index') }}">← Home</a>
+    <h1 class="ev-title">Evolution Chains</h1>
+  </header>
+
+  <main class="ev-main container">
+    <section class="ev-search">
+      <form action="{{ url_for('evolution') }}" method="get" class="ev-form">
+        <input name="name" type="text" placeholder="Type Pokémon name (e.g. eevee)" value="{{ name or '' }}" required>
+        <button type="submit">Find chain</button>
+      </form>
+    </section>
+
+    {% if not_found %}
+      <div class="ev-empty">No evolution chain found for <strong>{{ name }}</strong>. Try another name.</div>
+    {% endif %}
+
+    {% if stages %}
+      <section class="ev-timeline" aria-label="Evolution chain">
+        {% for stage in stages %}
+          <div class="ev-stage">
+            <div class="ev-branch">
+              {% for p in stage %}
+                <a class="ev-node" href="{{ url_for('pokemon_image', name=p['name']) }}">
+                  <div class="ev-node-name">{{ p['name'] }}</div>
+                  {% if p.get('detail') %}
+                    <div class="ev-node-detail">{{ p['detail'] }}</div>
+                  {% endif %}
+                </a>
+              {% endfor %}
+            </div>
+
+            {% if not loop.last %}
+              <div class="ev-connector" aria-hidden="true">
+                <svg viewBox="0 0 100 24" preserveAspectRatio="none" class="ev-arrow">
+                  <path d="M2 12 L78 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <path d="M70 6 L78 12 L70 18" fill="currentColor"/>
+                </svg>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+    {% elif chain %}
+      <div class="ev-empty">
+        <strong>{{ chain.get('Name', name) }}</strong>: {{ chain.get('Evolution', 'No structured evolution stages available.') }}
+      </div>
+    {% elif not not_found %}
+      <div class="ev-hint">
+        Enter a Pokémon name above and press <strong>Find chain</strong>.
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>
